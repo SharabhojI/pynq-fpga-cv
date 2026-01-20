@@ -17,6 +17,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 import torch.optim as optim
+import numpy as np
 from torchvision import datasets, transforms
 
 
@@ -209,6 +210,25 @@ def main():
 
     print(f"ONNX model exported to: {ONNX_EXPORT_PATH}")
 
+    # =========================
+    # Export weights for NumPy-based inference
+    # =========================
+
+    WEIGHTS_EXPORT_PATH = "models/tinycnn_weights.npz"
+
+    np.savez(
+        WEIGHTS_EXPORT_PATH,
+        conv1_w=model.conv1.weight.detach().cpu().numpy(),
+        conv1_b=model.conv1.bias.detach().cpu().numpy(),
+        conv2_w=model.conv2.weight.detach().cpu().numpy(),
+        conv2_b=model.conv2.bias.detach().cpu().numpy(),
+        fc1_w=model.fc1.weight.detach().cpu().numpy(),
+        fc1_b=model.fc1.bias.detach().cpu().numpy(),
+        fc2_w=model.fc2.weight.detach().cpu().numpy(),
+        fc2_b=model.fc2.bias.detach().cpu().numpy(),
+    )
+
+    print(f"NumPy weights exported to: {WEIGHTS_EXPORT_PATH}")
 
 if __name__ == "__main__":
     main()
