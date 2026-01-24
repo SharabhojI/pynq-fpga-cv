@@ -207,3 +207,35 @@ marimo/_lsp/
 __marimo__/
 
 data/
+.vscode/
+
+# ======================
+# Vitis / HLS generated
+# ======================
+
+# HLS working directories
+hls/_ide/
+hls/conv2d_hls/
+
+# Component metadata (regenerated)
+**/vitis-comp.json
+**/component.xml
+
+# Build artifacts
+/build
+/export
+
+# Logs
+**/*.log
+/logs
+
+# Object / intermediate files
+**/*.o
+**/*.d
+**/*.bin
+**/*.pdi
+**/*.lock
+
+# Vitis workspace noise
+.vitisWorkspace.json
+workspace_journal_*.py

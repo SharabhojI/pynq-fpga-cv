@@ -17,22 +17,28 @@ compute kernels implemented in programmable logic.
 - Static image input (no camera dependency) for reproducibility
 - Compact convolutional neural network (CNN) trained on MNIST
 - Trained CNN exported to ONNX format for embedded inference deployment
+- **2D convolution kernel implemented in Vitis HLS**
+  - Streaming line-buffer + sliding-window architecture
+  - Verified with C-simulation against NumPy reference
+  - Synthesized for Zynq-7020 (PYNQ-Z2 target)
 
 ## Planned Work
 
-- Deploy ONNX-based CNN inference on the PYNQ-Z2 ARM processor
+- Integrate HLS convolution accelerator into full CNN inference flow
 - Quantize and optimize the CNN for embedded inference
-- Accelerate preprocessing and/or convolution kernels using FPGA overlays
+- Package HLS kernel as FPGA IP and integrate via overlay
 - Compare CPU-only vs FPGA-accelerated latency and correctness
 - Document design tradeoffs and verification methodology
 
 ## Project Structure
-pynq-fpga-cv/ <br>
-├── notebooks/ - Jupyter notebooks for on-board experiments <br>
-├── training/ - Model training and export scripts <br>
-├── models/ - Trained models (ONNX) <br>
-├── requirements.txt - Python training environment dependencies <br>
-└── README.md
+
+pynq-fpga-cv/  
+├── notebooks/        - Jupyter notebooks for on-board experiments  
+├── tools/            - Model export and utility scripts  
+├── kernels/          - CPU reference kernels (NumPy)  
+├── hls/              - Vitis HLS components and testbenches  
+├── requirements.txt  - Python training environment dependencies  
+└── README.md  
 
 ## Tools & Technologies
 
@@ -40,9 +46,10 @@ pynq-fpga-cv/ <br>
 - Python, NumPy, OpenCV, Jupyter
 - PyTorch (model training)
 - ONNX / ONNX Runtime (model deployment)
-- Vivado (FPGA design and integration)
+- Vitis HLS / Vivado (FPGA design and synthesis)
 
 ## References
 
 - Xilinx PYNQ Documentation: https://pynq.readthedocs.io
 - PyTorch Documentation: https://docs.pytorch.org/docs/stable/index.html
+- AMD Vitis HLS User Guide: https://docs.amd.com/r/en-US/ug1399-vitis-hls
