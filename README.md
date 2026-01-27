@@ -21,22 +21,29 @@ compute kernels implemented in programmable logic.
   - Streaming line-buffer + sliding-window architecture
   - Verified with C-simulation against NumPy reference
   - Synthesized for Zynq-7020 (PYNQ-Z2 target)
+- **FPGA hardware integration completed**
+  - HLS conv2d packaged as Vivado IP
+  - Integrated into Zynq PS via AXI (HP0)
+  - Bitstream (`.bit`), hardware handoff (`.hwh`), and XSA generated
 
 ## Planned Work
 
 - Integrate HLS convolution accelerator into full CNN inference flow
 - Quantize and optimize the CNN for embedded inference
-- Package HLS kernel as FPGA IP and integrate via overlay
+- Integrate FPGA accelerator into Python runtime via PYNQ overlay
 - Compare CPU-only vs FPGA-accelerated latency and correctness
 - Document design tradeoffs and verification methodology
 
 ## Project Structure
 
-pynq-fpga-cv/  
-├── notebooks/        - Jupyter notebooks for on-board experiments  
-├── tools/            - Model export and utility scripts  
-├── kernels/          - CPU reference kernels (NumPy)  
-├── hls/              - Vitis HLS components and testbenches  
+pynq-fpga-cv/ <br>
+├── notebooks/        - Jupyter notebooks for on-board experiments <br>
+├── tools/            - Model export and utility scripts <br>
+├── kernels/          - CPU reference kernels (NumPy) <br>
+├── models/           - ONNX and NumPy exports <br> 
+├── hls/              - Vitis HLS components and testbenches <br> 
+├── training/         - Script used to train the CNN <br> 
+├── bitstreams/       - Bitstream and hardware artifacts <br>
 ├── requirements.txt  - Python training environment dependencies  
 └── README.md  
 
