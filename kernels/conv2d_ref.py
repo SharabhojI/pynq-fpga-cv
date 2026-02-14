@@ -9,24 +9,41 @@ import numpy as np
 
 def conv2d_ref(input_tensor, weight, bias):
     """
-    input_tensor: (C_in, H, W)
-    weight: (C_out, C_in, K, K)
-    bias: (C_out,)
+    Vectorized NumPy reference implementation.
+
+    input_tensor : shape (IN_C, IN_H, IN_W)
+    weight       : shape (OUT_C, IN_C, K, K)
+    bias         : shape (OUT_C,)
     """
-    C_out, C_in, K, _ = weight.shape
-    _, H, W = input_tensor.shape
 
-    out_h = H - K + 1
-    out_w = W - K + 1
+    IN_C, IN_H, IN_W = input_tensor.shape
+    OUT_C, _, K, _ = weight.shape
 
-    output = np.zeros((C_out, out_h, out_w), dtype=np.float32)
+    OUT_H = IN_H - K + 1
+    OUT_W = IN_W - K + 1
 
-    for co in range(C_out):
-        for ci in range(C_in):
-            for i in range(out_h):
-                for j in range(out_w):
-                    region = input_tensor[ci, i:i+K, j:j+K]
-                    output[co, i, j] += np.sum(region * weight[co, ci])
-        output[co] += bias[co]
+    # Create sliding window view of input
+    # Shape becomes:
+    # (IN_C, OUT_H, OUT_W, K, K)
+    windows = np.lib.stride_tricks.sliding_window_view(
+        input_tensor, (K, K), axis=(1, 2)
+    )
+
+    # Expand dims for broadcasting
+    # windows: (IN_C, OUT_H, OUT_W, K, K)
+    # weight:  (OUT_C, IN_C, K, K)
+    windows = windows[:, :, :, :, :]                       # (IN_C, OH, OW, K, K)
+    weight_exp = weight[:, :, :, :]                        # (OUT_C, IN_C, K, K)
+
+    # Perform convolution via broadcasting + sum
+    # Result shape: (OUT_C, OUT_H, OUT_W)
+    output = np.einsum(
+        "cxyij,ocij->oxy",
+        windows,
+        weight_exp
+    )
+
+    # Add bias
+    output += bias[:, None, None]
 
     return output
